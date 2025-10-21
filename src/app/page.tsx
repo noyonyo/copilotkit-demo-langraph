@@ -3,6 +3,7 @@
 import { useCoAgent, useCopilotAction } from "@copilotkit/react-core";
 import { CopilotKitCSSProperties, CopilotSidebar, useChatContext } from "@copilotkit/react-ui";
 import { useState, useEffect } from "react";
+import { UIResourceRenderer } from "@mcp-ui/client";
 
 function CustomHeader() {
   const { setOpen } = useChatContext();
@@ -30,6 +31,7 @@ function CustomHeader() {
 
 export default function CopilotKitPage() {
   const [themeColor, setThemeColor] = useState("#0f172a");
+  const [videoResource, setVideoResource] = useState<any>(null);
 
   // Set CSS variable on document root so it cascades properly
   useEffect(() => {
@@ -48,16 +50,16 @@ export default function CopilotKitPage() {
       setThemeColor(themeColor);
     },
   });
-  console.log("themeColor", themeColor);
+
   return (
     <main>
-      <YourMainContent themeColor={themeColor} />
+      <YourMainContent themeColor={themeColor} videoResource={videoResource} setVideoResource={setVideoResource} />
       <CopilotSidebar
         clickOutsideToClose={false}
         defaultOpen={true}
         labels={{
           title: "Popup Assistant",
-          initial: "👋 Hi, there! You're chatting with an agent. This agent comes with a few tools to get you started.\n\nFor example you can try:\n- **Frontend Tools**: \"Set the theme to orange\"\n- **Shared State**: \"Write a proverb about AI\"\n- **Generative UI**: \"Get the weather in SF\"\n\nAs you interact with the agent, you'll see the UI update in real-time to reflect the agent's **state**, **tool calls**, and **progress**."
+          initial: "👋 Hi, there! You're chatting with an agent. This agent comes with a few tools to get you started.\n\nFor example you can try:\n- **Frontend Tools**: \"Set the theme to orange\"\n- **Shared State**: \"Write a proverb about AI\"\n- **Generative UI**: \"Get the weather in SF\"\n- **MCP-UI YouTube**: \"Show me a video about cats\" or \"Search for Python tutorials\"\n\nAs you interact with the agent, you'll see the UI update in real-time to reflect the agent's **state**, **tool calls**, and **progress**."
         }}
         Header={CustomHeader}
       />
@@ -70,7 +72,15 @@ type AgentState = {
   proverbs: string[];
 }
 
-function YourMainContent({ themeColor }: { themeColor: string }) {
+function YourMainContent({
+  themeColor,
+  videoResource,
+  setVideoResource
+}: {
+  themeColor: string;
+  videoResource: any;
+  setVideoResource: (resource: any) => void;
+}) {
   // 🪁 Shared State: https://docs.copilotkit.ai/coagents/shared-state
   const { state, setState } = useCoAgent<AgentState>({
     name: "sample_agent",
@@ -110,9 +120,59 @@ function YourMainContent({ themeColor }: { themeColor: string }) {
     },
   });
 
+  // YouTube video player - MCP-UI integration
+  useCopilotAction({
+    name: "display_youtube_video",
+    description: "Display a YouTube video on the main page using a complete MCP-UI resource object. The 'resource' parameter MUST be the full nested object structure returned from search_and_create_youtube_mcp_ui_resource, NOT just a URI string.",
+    parameters: [
+      {
+        name: "resource",
+        type: "object",
+        required: true,
+        description: "Complete MCP-UI resource object with nested structure including type, resource.uri, resource.mimeType, and resource.text"
+      },
+      {
+        name: "title",
+        type: "string",
+        required: false,
+        description: "The title of the video"
+      },
+    ],
+    handler: (response) => {
+      const { resource, title } = response;
+
+      // Handle different possible formats the agent might send
+      let actualResource;
+
+      if (typeof resource === 'string') {
+        // Agent sent just a URI string - this is WRONG but we'll handle it
+        console.warn("⚠️ Agent sent URI string instead of full resource object:", resource);
+        return `Error: Invalid resource format. Expected object, got string: ${resource}`;
+      } else if (resource && typeof resource === 'object') {
+        // Agent sent an object - check if it's the correct nested structure
+        if ('type' in resource && 'resource' in resource) {
+          // Correct format: {type: "resource", resource: {...}}
+          actualResource = resource.resource;
+        } else if ('uri' in resource || 'iframeUrl' in resource) {
+          // Direct resource object without wrapper
+          actualResource = resource;
+        } else {
+          return `Error: Unknown resource format`;
+        }
+      }
+
+      if (actualResource) {
+        setVideoResource(actualResource);
+        return `Video "${title}" displayed on main page`;
+      }
+
+      return `Error: Failed to extract resource`;
+    },
+  });
+
   return (
     <div
-      className="h-screen w-screen flex justify-center items-center flex-col transition-all duration-300 relative"
+      className="h-screen w-screen flex justify-center items-center flex-col transition-all duration-300 relative gap-6 p-4 overflow-auto"
       style={{
         background: `linear-gradient(135deg, 
           ${themeColor}15 0%, 
@@ -121,6 +181,28 @@ function YourMainContent({ themeColor }: { themeColor: string }) {
       }}
     >
       <div className="absolute inset-0 bg-gradient-to-br from-purple-900/10 via-transparent to-pink-900/10 pointer-events-none" />
+
+      {/* MCP-UI Video Display */}
+      {videoResource && (
+        <div className="relative z-10 bg-slate-800/40 backdrop-blur-xl p-6 rounded-2xl shadow-2xl max-w-4xl w-full border border-slate-700/50">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-2xl font-bold text-white">Video Player</h2>
+            <button
+              onClick={() => setVideoResource(null)}
+              className="bg-red-500/80 hover:bg-red-600 text-white rounded-full h-8 w-8 flex items-center justify-center transition-colors"
+            >
+              ✕
+            </button>
+          </div>
+          <div className="relative w-full" style={{ aspectRatio: '16/9' }}>
+            <div className="absolute inset-0 overflow-hidden rounded-lg">
+              <UIResourceRenderer resource={videoResource} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Proverbs Section */}
       <div className="relative z-10 bg-slate-800/40 backdrop-blur-xl p-8 rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-700/50">
         <h1 className="text-4xl font-bold text-white mb-2 text-center bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">Proverbs</h1>
         <p className="text-slate-300 text-center italic mb-6">This is a demonstrative page, but it could be anything you want! 🪁</p>
@@ -209,3 +291,4 @@ function WeatherCard({ location, themeColor }: { location?: string, themeColor: 
     </div>
   );
 }
+
