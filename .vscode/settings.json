@@ -1,0 +1,17 @@
+{
+    "python.defaultInterpreterPath": "${workspaceFolder}/agent/.venv/bin/python",
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}/agent",
+        "${workspaceFolder}/agent/.venv/lib/python3.11/site-packages",
+        "${workspaceFolder}/agent/.venv/lib/python3.12/site-packages",
+        "${workspaceFolder}/agent/.venv/lib/python3.13/site-packages"
+    ],
+    "python.autoComplete.extraPaths": [
+        "${workspaceFolder}/agent"
+    ],
+    "python.analysis.ignore": [
+        "**/node_modules/**",
+        "**/.venv/**"
+    ],
+    "python.languageServer": "Pylance"
+}

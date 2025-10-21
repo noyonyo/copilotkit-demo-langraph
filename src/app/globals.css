@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0f172a;
+  --foreground: #bcc2c9;
+  --gradient-start: #6366f1;
+  --gradient-middle: #a855f7;
+  --gradient-end: #ec4899;
+
+  /* CopilotKit Theme Variables */
+  --copilot-kit-primary-color: #a198b8;
+  --copilot-kit-background-color: var(--background);
+  --copilot-kit-secondary-color: #334155;
+  --copilot-kit-text-color: #e2e8f0;
+  --copilot-kit-muted-color: #94a3b8;
+  --copilot-kit-border-color: #475569;
+  --copilot-kit-contrast-color: #ffffff;
+  --copilot-kit-secondary-contrast-color: var(--foreground);
+  --copilot-kit-dev-console-text: #fff;
+  --copilot-kit-separator-color: #908f8f;
+  --user-message-background-color: #1d2330;
+}
+
+.copilotKitMessage {
+  margin-bottom: 1rem;
+}
+
+.copilotKitMessage.copilotKitUserMessage {
+  width: 100%;
+  margin: 0;
+  max-width: 100%;
+  background: var(--user-message-background-color);
+  border: 1px solid var(--copilot-kit-separator-color);
+  color: #eaeaea;
+  font-size: 14px;
+  border-radius: 8px;
+  font-family: sans-serif;
+  line-height: 1;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body,
+html {
+  height: 100%;
+}
+
+/* Gradient background effect */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 40% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+
+/* Header */
+.copilotKitHeader,
+[class*="header"] {
+  background: #1e293b;
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #334155;
+  color: #e2e8f0;
+}
+
+/* Messages container */
+.copilotKitMessages,
+[class*="messages"],
+[class*="Messages"] {
+  background: #0f172a;
+}
+
+.copilotKitInputContainer,
+.copilotKitInput {
+  background: #0f172a;
+  backdrop-filter: blur(8px);
+  color: #e2e8f0;
+  border-radius: 8px;
+}
+
+.copilotKitInputContainer {
+  margin-bottom: 16px;
+}
+
+.poweredBy {
+  display: none !important;
+}
+
+.copilotKitInput textarea,
+[class*="input"] textarea,
+[class*="Input"] textarea {
+  background: transparent;
+  color: #e2e8f0;
+}
+
+.copilotKitInput textarea::placeholder,
+[class*="input"] textarea::placeholder,
+[class*="Input"] textarea::placeholder {
+  color: #94a3b8;
+}
